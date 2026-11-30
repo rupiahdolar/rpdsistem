@@ -69,4 +69,4 @@
     </div>
 
 </div>
-@end foreach
+@endsection
