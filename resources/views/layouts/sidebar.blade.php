@@ -185,6 +185,7 @@
                 <a href="{{ route('admin.capital.index') }}" class="block px-4 py-2 text-sm transition pl-12 {{ request()->routeIs('admin.capital.*') ? 'text-white font-bold' : 'text-white/80 hover:text-white hover:bg-black/10' }}">Set Modal Awal</a>
                 <a href="{{ route('admin.branches.index') }}" class="block px-4 py-2 text-sm transition pl-12 {{ request()->routeIs('admin.branches.*') ? 'text-white font-bold' : 'text-white/80 hover:text-white hover:bg-black/10' }}">Kantor Cabang</a>
                 <a href="{{ route('admin.users.index') }}" class="block px-4 py-2 text-sm transition pl-12 {{ request()->routeIs('admin.users.*') ? 'text-white font-bold' : 'text-white/80 hover:text-white hover:bg-black/10' }}">Manajemen Account</a>
+                <a href="{{ route('admin.backup.index') }}" class="block px-4 py-2 text-sm transition pl-12 {{ request()->routeIs('admin.backup.*') ? 'text-white font-bold' : 'text-white/80 hover:text-white hover:bg-black/10' }}">Backup & Recovery</a>
             </div>
         </div>
         @endif

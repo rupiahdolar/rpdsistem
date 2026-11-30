@@ -203,7 +203,14 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/ltkm/store', [ComplianceController::class, 'ltkmStore'])->name('ltkm.store');
             Route::delete('/ltkm/{id}', [ComplianceController::class, 'ltkmDestroy'])->name('ltkm.destroy');
         });
-    }); // <-- PENUTUP AREA ADMIN/OWNER
+
+        // MODULE: BACKUP & RECOVERY (LOCAL)
+        Route::prefix('admin/backup')->name('admin.backup.')->middleware([CheckRole::class.':admin,owner'])->group(function() {
+            Route::get('/', [App\Http\Controllers\BackupController::class, 'index'])->name('index');
+            Route::get('/download', [App\Http\Controllers\BackupController::class, 'download'])->name('download');
+            Route::post('/restore', [App\Http\Controllers\BackupController::class, 'restore'])->name('restore');
+        });
+    });
 
     // ====================================================
     // 6. AREA KHUSUS KASIR
