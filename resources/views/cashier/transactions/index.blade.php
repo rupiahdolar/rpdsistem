@@ -532,15 +532,15 @@
                         </td>
                     </tr>
 
-                    {{-- BARIS 5: GENDER & TANGGAL LAHIR --}}
+                    {{-- BARIS 5: GENDER, TEMPAT & TANGGAL LAHIR --}}
                     <tr class="border-b border-gray-200">
                         <td class="bg-gray-100 p-3 font-bold text-gray-600 uppercase text-xs border-r border-gray-200">
                             Detail Personal
                         </td>
                         <td class="p-3">
-                            <div class="grid grid-cols-2 gap-4">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div x-show="custType == 'INDIVIDUAL'" class="flex items-center gap-2 border-r border-gray-200 pr-4">
-                                    <span class="text-[10px] font-bold text-gray-500 uppercase">Jenis Kelamin <span class="text-red-500">*</span>:</span>
+                                    <span class="text-[10px] font-bold text-gray-500 uppercase whitespace-nowrap">Jenis Kelamin <span class="text-red-500">*</span>:</span>
                                     <select name="customer_gender" 
                                             x-model="formData.gender" 
                                             :required="custType == 'INDIVIDUAL'"
@@ -550,9 +550,19 @@
                                         <option value="P">Perempuan</option>
                                     </select>
                                 </div>
+
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold text-gray-400 uppercase whitespace-nowrap">Tempat Lahir:</span>
+                                    <input type="text"
+                                           name="customer_pob"
+                                           x-model="formData.pob"
+                                           oninput="this.value = this.value.toUpperCase()"
+                                           placeholder="KOTA / KABUPATEN LAHIR"
+                                           class="border-gray-300 rounded p-1.5 text-xs font-bold uppercase focus:ring-primary focus:border-primary w-full text-gray-700">
+                                </div>
                                 
                                 <div class="flex items-center gap-2">
-                                    <span class="text-[10px] font-bold text-gray-400 uppercase whitespace-nowrap" x-text="custType == 'INDIVIDUAL' ? 'Tgl Lahir (Opsional):' : 'Tgl Berdiri (Opsional):'"></span>
+                                    <span class="text-[10px] font-bold text-gray-400 uppercase whitespace-nowrap" x-text="custType == 'INDIVIDUAL' ? 'Tgl Lahir:' : 'Tgl Berdiri:'"></span>
                                     <input type="date" name="customer_dob" x-model="formData.dob" class="border-gray-300 rounded p-1 text-xs font-bold uppercase focus:ring-primary focus:border-primary w-full text-gray-600">
                                 </div>
                             </div>
@@ -949,6 +959,7 @@
                 job: '{{ old("customer_job") }}', 
                 country: '{{ old("customer_country") }}',
                 gender: '{{ old("customer_gender") }}', 
+                pob: '{{ old("customer_pob") }}',
                 dob: '{{ old("customer_dob") }}',
                 pic_name: '{{ old("representative_name") }}', 
                 pic_id_type: '{{ old("representative_id_type", "KTP") }}', 
@@ -993,6 +1004,7 @@
                 this.formData.job = c.customer_job || '';
                 this.formData.country = c.customer_country || '';
                 this.formData.gender = c.customer_gender || '';
+                this.formData.pob = c.customer_pob || '';
                 this.formData.dob = c.customer_dob || '';
                 this.formData.source = c.source_of_funds || '';
                 this.formData.purpose = c.transaction_purpose || '';

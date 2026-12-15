@@ -162,19 +162,29 @@
             </div>
 
             <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
+                {{-- Gender: Hide if Corporate --}}
+                <div x-show="custType == 'INDIVIDUAL'">
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Jenis Kelamin</label>
+                    <select name="customer_gender" class="w-full border-gray-300 rounded p-2 text-sm">
+                        <option value="L" {{ $transaction->customer_gender == 'L' ? 'selected' : '' }}>Laki-Laki</option>
+                        <option value="P" {{ $transaction->customer_gender == 'P' ? 'selected' : '' }}>Perempuan</option>
+                    </select>
+                </div>
                 <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Tempat Lahir</label>
+                    <input type="text" name="customer_pob"
+                           value="{{ old('customer_pob', $transaction->customer_pob) }}"
+                           oninput="this.value = this.value.toUpperCase()"
+                           placeholder="KOTA / KABUPATEN LAHIR"
+                           class="w-full border-gray-300 rounded p-2 text-sm uppercase">
+                </div>
+                <div :class="custType == 'CORPORATE' ? 'md:col-span-2' : ''">
                     <label class="block text-xs font-bold text-gray-500 uppercase mb-1">
-                        <span x-text="custType == 'INDIVIDUAL' ? 'Pekerjaan' : 'Bidang Usaha'"></span>
+                        <span x-text="custType == 'INDIVIDUAL' ? 'Tgl Lahir' : 'Tgl Pendirian'"></span>
                     </label>
-                    <input type="text" name="customer_job" value="{{ old('customer_job', $transaction->customer_job) }}" class="w-full border-gray-300 rounded p-2 text-sm uppercase" required>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Sumber Dana</label>
-                    <input type="text" name="source_of_funds" value="{{ old('source_of_funds', $transaction->source_of_funds) }}" class="w-full border-gray-300 rounded p-2 text-sm uppercase" required>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Tujuan Transaksi</label>
-                    <input type="text" name="transaction_purpose" value="{{ old('transaction_purpose', $transaction->transaction_purpose) }}" class="w-full border-gray-300 rounded p-2 text-sm uppercase" required>
+                    <input type="date" name="customer_dob" 
+                           value="{{ old('customer_dob', $transaction->customer_dob ? \Carbon\Carbon::parse($transaction->customer_dob)->format('Y-m-d') : '') }}" 
+                           class="w-full border-gray-300 rounded p-2 text-sm text-gray-600">
                 </div>
             </div>
 

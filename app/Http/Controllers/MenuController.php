@@ -44,7 +44,7 @@ class MenuController extends Controller
                 'no_nota', 'type', 'currency', 'amount_foreign', 'rate', 'total_idr',
                 'payment_method', 'bank_account_id',
                 'customer_type', 'representative_name', 'representative_id_type', 'representative_id_no',   
-                'customer_name', 'customer_gender', 'customer_dob', 
+                'customer_name', 'customer_gender', 'customer_pob', 'customer_dob', 
                 'customer_identity_no', 'customer_id_type', 
                 'customer_address', 'customer_country', 'customer_job',
                 'source_of_funds', 'transaction_purpose'
@@ -163,6 +163,7 @@ class MenuController extends Controller
             'no_nota'       => 'required|string', 
             'customer_name' => 'required|string',
             'customer_type' => 'required|in:INDIVIDUAL,CORPORATE',
+            'customer_pob'  => 'nullable|string|max:100',
             'customer_dob'  => 'nullable|date',
             
             // Validasi Items (Valas) - Karena dikirim dalam bentuk Array
@@ -222,6 +223,7 @@ class MenuController extends Controller
                         'customer_identity_no'=> strtoupper($request->customer_identity_no),
                         'customer_id_type'    => strtoupper($request->customer_id_type),
                         'customer_gender'     => $request->customer_type == 'INDIVIDUAL' ? $request->customer_gender : null,
+                        'customer_pob'        => filled($request->customer_pob) ? strtoupper(trim($request->customer_pob)) : null,
                         'customer_dob'        => $request->customer_dob,
                         'representative_name'    => $request->customer_type == 'CORPORATE' ? strtoupper($request->representative_name) : null,
                         'representative_id_type' => $request->customer_type == 'CORPORATE' ? strtoupper($request->representative_id_type) : null,
@@ -420,6 +422,7 @@ class MenuController extends Controller
                 'tipe_id',
                 'no_id',
                 'jenis_kelamin',
+                'tempat_lahir',
                 'tgl_lahir',
                 'telepon',
                 'alamat',
@@ -431,7 +434,7 @@ class MenuController extends Controller
 
             // Tulis Header di Baris 1 + Bold
             $sheet->fromArray($columns, null, 'A1');
-            $sheet->getStyle('A1:R1')->getFont()->setBold(true);
+            $sheet->getStyle('A1:S1')->getFont()->setBold(true);
 
             // Isi Baris Data mulai Baris 2
             $rowNumber = 2;
@@ -459,19 +462,20 @@ class MenuController extends Controller
                 // Paksa STRING agar NIK/Paspor 16 digit tidak berubah jadi E+15
                 $sheet->setCellValueExplicit("J{$rowNumber}", (string) $row->customer_identity_no, DataType::TYPE_STRING);
                 $sheet->setCellValue("K{$rowNumber}", $row->customer_gender);
-                $sheet->setCellValue("L{$rowNumber}", $row->customer_dob);
-                $sheet->setCellValueExplicit("M{$rowNumber}", (string) ($row->customer_phone ?? ''), DataType::TYPE_STRING);
-                $sheet->setCellValue("N{$rowNumber}", $row->customer_address);
-                $sheet->setCellValue("O{$rowNumber}", $row->customer_job);
-                $sheet->setCellValue("P{$rowNumber}", strtoupper($row->customer_country ?? 'INDONESIA'));
-                $sheet->setCellValue("Q{$rowNumber}", $row->source_of_funds);
-                $sheet->setCellValue("R{$rowNumber}", $row->transaction_purpose);
+                $sheet->setCellValue("L{$rowNumber}", $row->customer_pob);
+                $sheet->setCellValue("M{$rowNumber}", $row->customer_dob);
+                $sheet->setCellValueExplicit("N{$rowNumber}", (string) ($row->customer_phone ?? ''), DataType::TYPE_STRING);
+                $sheet->setCellValue("O{$rowNumber}", $row->customer_address);
+                $sheet->setCellValue("P{$rowNumber}", $row->customer_job);
+                $sheet->setCellValue("Q{$rowNumber}", strtoupper($row->customer_country ?? 'INDONESIA'));
+                $sheet->setCellValue("R{$rowNumber}", $row->source_of_funds);
+                $sheet->setCellValue("S{$rowNumber}", $row->transaction_purpose);
 
                 $rowNumber++;
             }
 
             // Auto-size lebar kolom A sampai R agar rapi saat dibuka
-            foreach (range('A', 'R') as $col) {
+            foreach (range('A', 'S') as $col) {
                 $sheet->getColumnDimension($col)->setAutoSize(true);
             }
 

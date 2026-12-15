@@ -161,6 +161,7 @@
                         <th class="px-4 py-3">Tipe ID</th>
                         <th class="px-4 py-3">No ID</th>
                         <th class="px-4 py-3 text-center">L/P</th>
+                        <th class="px-4 py-3">Tempat Lahir</th>
                         <th class="px-4 py-3">Tgl Lahir/Pendirian</th>
                         <th class="px-4 py-3">Alamat</th>
                         <th class="px-4 py-3">Pekerjaan</th>
@@ -214,6 +215,7 @@
                         <td class="px-4 py-3 text-center">{{ $trx->customer_id_type }}</td>
                         <td class="px-4 py-3 font-mono text-gray-600">{{ $trx->customer_identity_no }}</td>
                         <td class="px-4 py-3 text-center font-bold">{{ $trx->customer_gender ?? '-' }}</td>
+                        <td class="px-4 py-3 uppercase">{{ $trx->customer_pob ?? '-' }}</td>
                         <td class="px-4 py-3">{{ $trx->customer_dob ? date('d/m/Y', strtotime($trx->customer_dob)) : '-' }}</td>
                         <td class="px-4 py-3" title="{{ $trx->customer_address }}">{{ Str::limit($trx->customer_address, 25) }}</td>
                         <td class="px-4 py-3 uppercase">{{ $trx->customer_job }}</td>

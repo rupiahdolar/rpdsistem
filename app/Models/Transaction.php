@@ -28,6 +28,7 @@ class Transaction extends Model
         'customer_phone',
         'customer_gender',      
         'customer_dob',         
+        'customer_pob',         
         'customer_address',
         'customer_job',
         'customer_country',

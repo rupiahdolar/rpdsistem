@@ -104,7 +104,7 @@ class TransactionController extends Controller
         $query = Transaction::select(
                         'customer_name', 'customer_identity_no', 'customer_id_type', 
                         'customer_phone', 'customer_address', 'customer_job', 'customer_country',
-                        'customer_type', 'customer_gender', 'customer_dob',
+                        'customer_type', 'customer_gender', 'customer_dob', 'customer_pob',
                         'representative_name', 'representative_id_type', 'representative_id_no',
                         'source_of_funds', 'transaction_purpose'
                     )
@@ -169,10 +169,11 @@ class TransactionController extends Controller
             'customer_identity_no' => 'required|string',
             'customer_id_type' => 'required|string',
             'customer_phone' => 'nullable|string',
-            'customer_job' => 'required|string', // <-- PENYESUAIAN: Wajib untuk Deteksi PEP
+            'customer_job' => 'required|string',
             
             'customer_type' => 'required|in:INDIVIDUAL,CORPORATE',
-            'customer_dob'  => 'nullable|date', 
+            'customer_dob'  => 'nullable|date',
+            'customer_pob'  => 'nullable|string|max:100',
             
             'source_of_funds' => 'required|string',
             'source_of_funds_custom' => 'required_if:source_of_funds,LAINNYA|nullable|string',
@@ -318,6 +319,7 @@ class TransactionController extends Controller
                     
                     'customer_gender' => $request->customer_type == 'INDIVIDUAL' ? $request->customer_gender : null,
                     'customer_dob' => $request->customer_dob,
+                    'customer_pob' => $request->filled('customer_pob') ? strtoupper(trim($request->customer_pob)) : null,
                     
                     'representative_name' => $request->customer_type == 'CORPORATE' ? strtoupper($request->representative_name) : null,
                     'representative_id_type' => $request->customer_type == 'CORPORATE' ? strtoupper($request->representative_id_type) : null,
