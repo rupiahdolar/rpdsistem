@@ -5,11 +5,14 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Transaction;
 use App\Models\DeletedTransaction;
-use App\Models\EditedTransaction; // [TAMBAHAN MODEL]
+use App\Models\EditedTransaction;
 use App\Models\Branch;
 use App\Models\User;
 use App\Models\Currency;       
-use App\Models\ChartOfAccount; 
+use App\Models\ChartOfAccount;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Services\AccountingService;
@@ -398,14 +401,11 @@ class MenuController extends Controller
         }
 
         if ($type == 'excel') {
-            $fileName = 'Data_Nasabah_' . date('d-m-Y_His') . '.csv';
-            $headers = [
-                "Content-type"        => "text/csv; charset=UTF-8",
-                "Content-Disposition" => "attachment; filename=$fileName",
-                "Pragma"              => "no-cache",
-                "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
-                "Expires"             => "0"
-            ];
+            $fileName = 'Data_Nasabah_' . date('d-m-Y_His') . '.xlsx';
+
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('Data Nasabah');
 
             // --- HEADER DISAMAKAN 100% DENGAN ATURAN IMPORT ---
             $columns = [
@@ -429,51 +429,60 @@ class MenuController extends Controller
                 'tujuan_transaksi'
             ];
 
-            // Streaming Data (Cursor)
-            $callback = function() use($query, $columns) {
-                $file = fopen('php://output', 'w');
-                
-                // Tambahkan BOM agar karakter terbaca rapi di Excel
-                fputs($file, "\xEF\xBB\xBF");
-                fputcsv($file, $columns);
+            // Tulis Header di Baris 1 + Bold
+            $sheet->fromArray($columns, null, 'A1');
+            $sheet->getStyle('A1:R1')->getFont()->setBold(true);
 
-                foreach ($query->orderBy('created_at', 'desc')->cursor() as $row) {
-                    // Conversi Nilai Tipe Transaksi
-                    $tipeTransaksi = in_array(strtoupper($row->type), ['BUY', 'BELI']) ? 'BELI' : 'JUAL';
+            // Isi Baris Data mulai Baris 2
+            $rowNumber = 2;
+            foreach ($query->orderBy('created_at', 'desc')->cursor() as $row) {
+                // Konversi Nilai Tipe Transaksi
+                $tipeTransaksi = in_array(strtoupper($row->type), ['BUY', 'BELI']) ? 'BELI' : 'JUAL';
 
-                    // Conversi Nilai Tipe Nasabah
-                    $tipeNasabah = strtoupper($row->customer_type ?? 'INDIVIDUAL');
-                    if ($tipeNasabah === 'PERORANGAN') {
-                        $tipeNasabah = 'INDIVIDUAL';
-                    } elseif ($tipeNasabah === 'KORPORASI') {
-                        $tipeNasabah = 'CORPORATE';
-                    }
-
-                    fputcsv($file, [
-                        $row->no_nota,
-                        $row->created_at ? $row->created_at->format('Y-m-d') : '',
-                        $tipeTransaksi,
-                        strtoupper($row->currency),
-                        $row->amount_foreign,
-                        $row->rate,
-                        strtoupper($row->customer_name),
-                        $tipeNasabah,
-                        strtoupper($row->customer_id_type ?? 'KTP'),
-                        $row->customer_identity_no,
-                        $row->customer_gender,
-                        $row->customer_dob,
-                        $row->customer_phone ?? null,
-                        $row->customer_address,
-                        $row->customer_job,
-                        strtoupper($row->customer_country ?? 'INDONESIA'),
-                        $row->source_of_funds,
-                        $row->transaction_purpose
-                    ]);
+                // Konversi Nilai Tipe Nasabah
+                $tipeNasabah = strtoupper($row->customer_type ?? 'INDIVIDUAL');
+                if ($tipeNasabah === 'PERORANGAN') {
+                    $tipeNasabah = 'INDIVIDUAL';
+                } elseif ($tipeNasabah === 'KORPORASI') {
+                    $tipeNasabah = 'CORPORATE';
                 }
-                fclose($file);
-            };
 
-            return response()->stream($callback, 200, $headers);
+                $sheet->setCellValueExplicit("A{$rowNumber}", (string) $row->no_nota, DataType::TYPE_STRING);
+                $sheet->setCellValue("B{$rowNumber}", $row->created_at ? $row->created_at->format('Y-m-d') : '');
+                $sheet->setCellValue("C{$rowNumber}", $tipeTransaksi);
+                $sheet->setCellValue("D{$rowNumber}", strtoupper($row->currency));
+                $sheet->setCellValue("E{$rowNumber}", (float) $row->amount_foreign);
+                $sheet->setCellValue("F{$rowNumber}", (float) $row->rate);
+                $sheet->setCellValue("G{$rowNumber}", strtoupper($row->customer_name));
+                $sheet->setCellValue("H{$rowNumber}", $tipeNasabah);
+                $sheet->setCellValue("I{$rowNumber}", strtoupper($row->customer_id_type ?? 'KTP'));
+                // Paksa STRING agar NIK/Paspor 16 digit tidak berubah jadi E+15
+                $sheet->setCellValueExplicit("J{$rowNumber}", (string) $row->customer_identity_no, DataType::TYPE_STRING);
+                $sheet->setCellValue("K{$rowNumber}", $row->customer_gender);
+                $sheet->setCellValue("L{$rowNumber}", $row->customer_dob);
+                $sheet->setCellValueExplicit("M{$rowNumber}", (string) ($row->customer_phone ?? ''), DataType::TYPE_STRING);
+                $sheet->setCellValue("N{$rowNumber}", $row->customer_address);
+                $sheet->setCellValue("O{$rowNumber}", $row->customer_job);
+                $sheet->setCellValue("P{$rowNumber}", strtoupper($row->customer_country ?? 'INDONESIA'));
+                $sheet->setCellValue("Q{$rowNumber}", $row->source_of_funds);
+                $sheet->setCellValue("R{$rowNumber}", $row->transaction_purpose);
+
+                $rowNumber++;
+            }
+
+            // Auto-size lebar kolom A sampai R agar rapi saat dibuka
+            foreach (range('A', 'R') as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+
+            $writer = new Xlsx($spreadsheet);
+
+            return response()->streamDownload(function () use ($writer) {
+                $writer->save('php://output');
+            }, $fileName, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Cache-Control' => 'max-age=0',
+            ]);
         }
     }
 
